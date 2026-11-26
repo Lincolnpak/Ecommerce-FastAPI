@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Home — AksShop{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/style.css">
+{% endblock %}
+
+{% block content %}
+<div class="categories">
+    {% for c in categories %}
+    <div class="card">
+        
+        <a href="/category/{{ c.slug }}">
+            {% if c.image %}
+            <img src="/static/{{ c.image }}" alt="">
+            {% else %}
+            <div class="placeholder">{{ c.name[0] }}</div>
+            {% endif %}
+            {{ c.name }}</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

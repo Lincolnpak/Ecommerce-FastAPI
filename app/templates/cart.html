@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Cart — AksShop{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/account.css">
+<link rel="stylesheet" href="/static/catalog.css">
+{% endblock %}
+
+{% block content %}
+{% if items %}
+<div class="categories cart-list">
+    {% for item in items %}
+    {% set p = item.product %}
+    <div class="card" data-id="{{ p.id }}">
+        <img src="{{ p.photo_url if p.photo_url is not none else 'https://upload.wikimedia.org/wikipedia/commons/a/a3/Image-not-found.png' }}" alt="">
+        <a class="name" href="" title="{{ p.name }}">{{ p.name }}</a>
+        <p>Кол-во: {{ item.quantity }}</p>
+        <div class="cart">
+            <span>{{ p.price if p.price is not none else '0$' }}</span>
+            <button onclick="removeFromCart({{ p.id }}, this)">Удалить</button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<div class="account-box cart-total">
+    <strong>Итого: {{ total }}$</strong>
+</div>
+{% else %}
+<div class="account-box">
+    <h1>Корзина</h1>
+    <p>Пока пусто. Добавь товары из каталога.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function removeFromCart(productId, button) {
+        button.disabled = true;
+        try {
+            const response = await fetch('/cart/remove', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ product_id: productId })
+            });
+            if (response.ok) {
+                button.closest('.card').remove();
+            } else {
+                button.disabled = false;
+            }
+        } catch (err) {
+            button.disabled = false;
+        }
+    }
+</script>
+{% endblock %}

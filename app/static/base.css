@@ -1,0 +1,186 @@
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.site-header {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 0 8px;
+    border-bottom: 1px solid #000;
+    background-color: white;
+    margin-bottom: 20px;
+}
+
+.site-header h1,
+.site-header h2 {
+    margin: 16px 0;
+}
+
+.site-header a,
+.site-footer a {
+    text-decoration: none;
+}
+
+.header-search {
+    display: flex;
+    gap: 8px;
+}
+
+.header-search input {
+    width: 300px;
+    padding: 8px;
+}
+
+.header-search button {
+    padding: 8px 14px;
+    cursor: pointer;
+}
+
+.site-footer {
+    margin-top: 40px;
+    padding: 28px 20px 16px;
+    background-color: black;
+    font-size: 14px;
+}
+
+.site-footer,
+.site-footer * {
+    color: #ffffff;
+}
+
+.footer-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    gap: 24px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.footer-grid > div {
+    min-width: 180px;
+}
+
+.site-footer h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+
+.site-footer p {
+    margin: 6px 0;
+}
+
+.site-footer a:hover {
+    text-decoration: underline;
+}
+
+.footer-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.footer-line svg,
+.footer-order svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+}
+
+.footer-line svg {
+    margin-top: 1px;
+}
+
+.footer-order {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 9px 16px;
+    border: 1px solid #ffffff;
+    border-radius: 20px;
+}
+
+.footer-order:hover {
+    background-color: #ffffff;
+    color: #000000;
+}
+
+.site-footer .footer-order:hover {
+    color: #000000;
+}
+
+.site-footer .copyright {
+    margin-top: 24px;
+    padding-top: 12px;
+    border-top: 1px solid #444444;
+    text-align: center;
+    color: #aaaaaa;
+}
+
+.site-header h2 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.site-header svg {
+    width: 24px;
+    height: 24px;
+}
+
+
+.categories.cart-list {
+    margin-left: 50px;
+}
+
+.account-box.cart-total {
+    margin-left: 50px;
+    text-align: left;
+}
+
+/*
+    phones
+*/
+@media (max-width: 900px) {
+    .site-header {
+        flex-wrap: wrap;
+        gap: 0 16px;
+    }
+
+    .header-search {
+        order: 3;
+        flex-basis: 100%;
+        margin: 0 0 12px;
+    }
+
+    .header-search input {
+        flex: 1;
+        width: auto;
+    }
+
+    .categories.cart-list,
+    .account-box.cart-total {
+        margin-left: 16px;
+        margin-right: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .site-header h1,
+    .site-header h2 {
+        font-size: 18px;
+    }
+
+    .footer-grid {
+        flex-direction: column;
+    }
+}

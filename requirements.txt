@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+jinja2
+python-multipart
+python-jose
+bcrypt
+openpyxl
+python-dotenv
+alembic
+itsdangerous

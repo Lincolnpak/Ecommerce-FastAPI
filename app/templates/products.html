@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}{{ Title }} — AksShop{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/catalog.css">
+{% endblock %}
+
+{% block content %}
+<div class="catalog">
+    <aside class="filters">
+        <h3>{{ Title }}</h3>
+        <form method="get" action="">
+            <label>Поиск
+                <input type="search" name="q" value="{{ q }}" placeholder="название или бренд">
+            </label>
+            <label>Цена от
+                <input type="number" name="min_price" value="{{ min_price }}" placeholder="0" min="0" step="any">
+            </label>
+            <label>Цена до
+                <input type="number" name="max_price" value="{{ max_price }}" placeholder="99999" min="0" step="any">
+            </label>
+            <button type="submit">Найти</button>
+            <a href="?">Сбросить</a>
+        </form>
+        <p class="filter-note">Найдено: {{ total }}</p>
+    </aside>
+
+    <div class="catalog-main">
+
+    {% if chips %}
+    <div class="chips">
+        {% for chip in chips %}
+        <a href="{{ chip.url }}" class="{{ 'active' if chip.active }}">{{ chip.name }} <small>{{ chip.count }}</small></a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="categories">
+        {% for p in products %}
+
+        <div class="card" data-id="{{ p.id }}" data-price="{{ p.price if p.price is not none else '' }}">
+            <img src="{{p.photo_url if p.photo_url is not none else 'https://upload.wikimedia.org/wikipedia/commons/a/a3/Image-not-found.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original'}}" alt="" loading="lazy">
+            <a class="name" href="" title="{{ p.name }}">{{ p.name }}</a>
+            <div class="cart">
+                <span>{{ p.price if p.price is not none else 'Не указано' }}</span>
+                <button onclick="addToCart({{ p.id }}, this)">Cart</button>
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if total == 0 %}
+    <p class="empty">Ничего не найдено. Попробуйте изменить запрос или фильтры.</p>
+    {% endif %}
+
+    {% if pages > 1 %}
+    <nav class="pager">
+        {% if page > 1 %}
+        <a href="?{{ query_string ~ '&' if query_string }}page={{ page - 1 }}">&larr; Назад</a>
+        {% endif %}
+        {% for n in page_numbers %}
+            {% if n is none %}
+            <span>&hellip;</span>
+            {% elif n == page %}
+            <strong>{{ n }}</strong>
+            {% else %}
+            <a href="?{{ query_string ~ '&' if query_string }}page={{ n }}">{{ n }}</a>
+            {% endif %}
+        {% endfor %}
+        {% if page < pages %}
+        <a href="?{{ query_string ~ '&' if query_string }}page={{ page + 1 }}">Вперёд &rarr;</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<dialog id="photo-dialog"><img src="" alt=""></dialog>
+<script>
+    // ---------- Фото по клику открывается крупно ----------
+    const photoDialog = document.getElementById('photo-dialog');
+    document.querySelectorAll('.card img').forEach(function (img) {
+        img.addEventListener('click', function () {
+            photoDialog.querySelector('img').src = img.src;
+            photoDialog.showModal();
+        });
+    });
+    photoDialog.addEventListener('click', function () { photoDialog.close(); });
+</script>
+<script>
+        // ---------- Кнопка "Cart" ----------
+        async function addToCart(productId, button) {
+            const originalText = button.textContent;
+            button.disabled = true;
+
+            try {
+                const response = await fetch('/cart/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ product_id: productId })
+                });
+
+                if (response.status === 401) {
+                    // не залогинен — отправляем на страницу входа
+                    window.location.href = '/account';
+                    return;
+                }
+
+                if (!response.ok) {
+                    button.textContent = 'Ошибка';
+                    setTimeout(() => { button.textContent = originalText; button.disabled = false; }, 1500);
+                    return;
+                }
+
+                button.textContent = '✓';
+                setTimeout(() => { button.textContent = originalText; button.disabled = false; }, 1200);
+            } catch (err) {
+                button.textContent = 'Ошибка сети';
+                setTimeout(() => { button.textContent = originalText; button.disabled = false; }, 1500);
+            }
+        }
+    </script>
+{% endblock %}
