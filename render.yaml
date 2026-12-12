@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: aksshop
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ONEC_API_TOKEN
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false   # Render спросит при создании; от 8 до 72 символов

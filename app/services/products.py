@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from math import ceil
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models import Product
@@ -16,6 +16,15 @@ class ProductPage:
     pages: int
 
 
+def visible():
+    """Условие "товар показывается на сайте".
+
+    Виден, если его не скрыли вручную (is_active) и остаток не равен нулю.
+    stock = None значит "1С ещё не присылала остаток": такой товар остаётся виден.
+    """
+    return and_(Product.is_active.is_(True), or_(Product.stock.is_(None), Product.stock > 0))
+
+
 def search_products(
     db: Session,
     *,
@@ -27,7 +36,7 @@ def search_products(
     page: int = 1,
     per_page: int = 24,
 ) -> ProductPage:
-    stmt = select(Product)
+    stmt = select(Product).where(visible())
 
     if category:
         stmt = stmt.where(Product.category == category)
@@ -55,4 +64,4 @@ def search_products(
 
 
 def get_by_id(db: Session, product_id: int) -> Product | None:
-    return db.get(Product, product_id)
+    return db.scalar(select(Product).where(Product.id == product_id, visible()))

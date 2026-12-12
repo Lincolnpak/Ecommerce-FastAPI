@@ -8,6 +8,7 @@ nav {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 20px;
     padding: 0 50px;
+    margin-top: 20px;
 }
 
 .card {

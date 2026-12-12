@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.models import User
-
 from app.config import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.dependencies import get_current_user
 from app.security import create_access_token

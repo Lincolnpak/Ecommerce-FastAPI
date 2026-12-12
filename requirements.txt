@@ -8,3 +8,5 @@ openpyxl
 python-dotenv
 alembic
 itsdangerous
+sqlalchemy
+sqladmin

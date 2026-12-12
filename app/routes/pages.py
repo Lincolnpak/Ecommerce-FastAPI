@@ -25,7 +25,6 @@ def parse_price(value: str) -> Decimal | None:
 
 
 def page_window(page: int, pages: int, span: int = 2) -> list[int | None]:
-    """Номера страниц для пагинации: 1 ... 4 5 [6] 7 8 ... 27 (None = многоточие)."""
     numbers = [n for n in range(1, pages + 1) if n in (1, pages) or abs(n - page) <= span]
     result: list[int | None] = []
     previous = 0
@@ -122,7 +121,7 @@ def category_page(
 
     known = {s.slug for s in cat.subcategories}
     if sub not in known:
-        sub = ""  # неизвестную подкатегорию из адреса игнорируем
+        sub = ""
 
     counts = categories.count_by_subcategory(db, category)
     chips = [{"name": "Все", "count": sum(counts.values()), "url": chip_url(request, ""), "active": sub == ""}]
@@ -134,7 +133,7 @@ def category_page(
 
     return render_catalog(
         request, db, user, title=cat.name, category=category, subcategory=sub or None,
-        chips=chips if len(chips) > 2 else [],  # если подкатегорий нет или она одна — кнопки не нужны
+        chips=chips if len(chips) > 2 else [],
         q=q, min_price=min_price, max_price=max_price, page=page,
     )
 

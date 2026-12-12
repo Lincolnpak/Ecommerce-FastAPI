@@ -1,6 +1,7 @@
+from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import ForeignKey, String, Numeric, UniqueConstraint, Text
+from sqlalchemy import DateTime, ForeignKey, String, Numeric, UniqueConstraint, Text, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -15,6 +16,12 @@ class Product(Base):
     price: Mapped[Decimal|None] = mapped_column(Numeric(10, 2))
     photo_url: Mapped[str|None] = mapped_column(String(500))
     description: Mapped[str | None] = mapped_column(Text)
+
+    # --- поля для обмена с 1С ---
+    sku: Mapped[str | None] = mapped_column(String(50), unique=True, index=True)  # артикул из 1С
+    stock: Mapped[int | None] = mapped_column()  # остаток; None = "1С ещё не присылала", товар виден
+    is_active: Mapped[bool] = mapped_column(default=True, server_default=true())  # ручное скрытие
+    synced_at: Mapped[datetime | None] = mapped_column(DateTime)  # когда последний раз обновлялся из 1С
 
 class User(Base):
     __tablename__ = "users"

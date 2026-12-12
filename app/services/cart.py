@@ -1,13 +1,14 @@
 from decimal import Decimal
 
 from sqlalchemy import delete, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, contains_eager
 
-from app.models import CartItem, Product
+from app.models import CartItem
+from app.services.products import get_by_id, visible
 
 
 def add_to_cart(db: Session, user_id: int, product_id: int) -> bool:
-    if db.get(Product, product_id) is None:
+    if get_by_id(db, product_id) is None:  # нет такого товара или он скрыт
         return False
     item = db.scalar(
         select(CartItem).where(CartItem.user_id == user_id, CartItem.product_id == product_id)
@@ -28,7 +29,15 @@ def remove_from_cart(db: Session, user_id: int, product_id: int) -> None:
 
 
 def get_cart_items(db: Session, user_id: int) -> list[CartItem]:
-    stmt = select(CartItem).where(CartItem.user_id == user_id).order_by(CartItem.id)
+    # Скрытые товары в корзине не показываем (строки остаются в базе: вернётся товар, вернётся и позиция).
+    # contains_eager подгружает товар тем же запросом, без отдельного запроса на каждую позицию.
+    stmt = (
+        select(CartItem)
+        .join(CartItem.product)
+        .where(CartItem.user_id == user_id, visible())
+        .options(contains_eager(CartItem.product))
+        .order_by(CartItem.id)
+    )
     return list(db.scalars(stmt))
 
 

@@ -2,6 +2,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import Category, Product
+from app.services.products import visible
 
 
 def get_all(db: Session) -> list[Category]:
@@ -20,7 +21,7 @@ def get_by_slug(db: Session, slug: str) -> Category | None:
 def count_by_subcategory(db: Session, category_slug: str) -> dict[str, int]:
     stmt = (
         select(Product.subcategory, func.count())
-        .where(Product.category == category_slug, Product.subcategory.is_not(None))
+        .where(Product.category == category_slug, Product.subcategory.is_not(None), visible())
         .group_by(Product.subcategory)
     )
     return {sub: n for sub, n in db.execute(stmt)}

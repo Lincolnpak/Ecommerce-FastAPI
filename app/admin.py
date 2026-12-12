@@ -1,6 +1,7 @@
 from markupsafe import Markup
 from sqlalchemy import select
 from sqladmin import Admin, ModelView
+from sqladmin.filters import BooleanFilter
 from sqladmin.authentication import AuthenticationBackend
 from starlette.requests import Request
 from wtforms import SelectField
@@ -59,28 +60,38 @@ class ProductAdmin(ModelView, model=Product):
     name_plural = "Товары"
     icon = "fa-solid fa-box"
 
-    column_list = [Product.id, Product.photo_url, Product.name, Product.brand, Product.category, Product.price]
+    column_list = [
+        Product.id, Product.photo_url, Product.sku, Product.name, Product.brand,
+        Product.category, Product.price, Product.stock, Product.is_active,
+    ]
     column_formatters = {Product.photo_url: photo_preview}
     column_formatters_detail = {Product.photo_url: photo_preview}
-    column_searchable_list = [Product.name, Product.brand]
-    column_sortable_list = [Product.id, Product.name, Product.category, Product.price]
+    column_searchable_list = [Product.name, Product.brand, Product.sku]
+    column_sortable_list = [Product.id, Product.name, Product.category, Product.price, Product.stock]
+    column_filters = [BooleanFilter(Product.is_active, "Показывается")]
     column_default_sort = [(Product.id, True)]
     page_size = 50
 
     form_columns = [
         Product.name, Product.brand, Product.category, Product.subcategory,
         Product.price, Product.photo_url, Product.description,
+        Product.sku, Product.stock, Product.is_active,
     ]
     form_overrides = {"category": SelectField, "subcategory": SelectField}
     form_args = {
         "category": {"choices": category_choices},
         "subcategory": {"choices": subcategory_choices},
         "photo_url": {"description": "Путь к файлу, например /static/images/01_HP_Victus_15_FB3093DX.webp"},
+        "sku": {"description": "Артикул из 1С. Нужен, чтобы 1С нашла этот товар"},
+        "stock": {"description": "Остаток. Пусто = 1С не присылала (товар виден), 0 = скрыт"},
+        "is_active": {"description": "Снимите галочку, чтобы скрыть товар с сайта вручную"},
     }
     column_labels = {
         Product.name: "Название", Product.brand: "Бренд", Product.category: "Категория",
         Product.subcategory: "Подкатегория", Product.price: "Цена",
         Product.photo_url: "Фото", Product.description: "Описание",
+        Product.sku: "Артикул (1С)", Product.stock: "Остаток", Product.is_active: "Показывать на сайте",
+        Product.synced_at: "Обновлено из 1С",
     }
 
 
