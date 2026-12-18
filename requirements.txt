@@ -10,3 +10,4 @@ alembic
 itsdangerous
 sqlalchemy
 sqladmin
+psycopg[binary]
